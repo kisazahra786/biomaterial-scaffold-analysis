@@ -1,0 +1,161 @@
+---
+title: "Porosity and Mechanical Properties of Biomaterial Scaffolds: A Simulated-Data Analysis"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
+library(tidyverse)
+library(knitr)
+```
+
+# Abstract
+
+Porosity is a key design parameter of tissue-engineering scaffolds because it
+controls mechanical strength and space for cell growth. We analysed a simulated
+dataset of 120 scaffolds made from four biomaterials (PCL, PLA, hydroxyapatite
+and chitosan), 117 of which were complete and used in the analysis. Porosity was
+negatively correlated with elastic modulus and compressive strength, both across
+all scaffolds (Spearman rho = -0.70 and -0.74) and, more strongly, within each
+material. After adjusting for material, each 1 percentage point increase in
+porosity was associated with about 7.9% lower modulus and 5.9% lower strength.
+Modulus and strength followed power laws in (1 - porosity) with exponents of 2.03
+and 1.45, consistent with the values built into the simulation. Pore size had no
+independent effect. Because the data are simulated, this report demonstrates an
+analysis workflow rather than findings about real scaffolds.
+
+# Introduction
+
+Scaffolds for bone and tissue engineering must be porous enough to allow cell
+infiltration and nutrient transport, yet strong enough to bear load. Higher
+porosity generally lowers stiffness and strength, and the relationship is often
+described by the Gibson-Ashby power-law model for cellular solids. This project
+asks three questions: (1) how strongly are porosity and pore size related to
+elastic modulus and compressive strength, (2) how large is the porosity effect
+once material type is taken into account, and (3) how do the four materials
+compare?
+
+# Methods
+
+**Data.** A dataset of 30 scaffolds per material was simulated in R (seed 123).
+Porosity and pore size were drawn from material-specific normal distributions.
+Modulus and strength followed power laws, E = E0 x (1 - porosity)^2 and
+S = S0 x (1 - porosity)^1.5, with multiplicative log-normal noise. Three modulus
+values were deliberately set to missing. Rows with missing values were removed,
+leaving 117 scaffolds (PCL 27, the other materials 30).
+
+**Analysis.** We computed descriptive statistics, Pearson and Spearman
+correlations (pooled and within material), simple and multiple linear
+regression (modulus and strength on the log scale, adjusted for pore size and
+material), per-material regressions, and log-log power-law fits. Materials were
+compared with Kruskal-Wallis tests and Tukey HSD pairwise tests. All analysis
+was done in R using tidyverse, broom, psych, ggpubr and corrplot. The full code
+is in `scripts/1_scaffold_analysis.R`.
+
+# Results
+
+## Scaffold properties by material
+
+```{r table1}
+read_csv("../data/scaffold_clean.csv", show_col_types = FALSE) %>%
+  mutate(Material = factor(Material,
+         levels = c("PCL", "PLA", "Hydroxyapatite", "Chitosan"))) %>%
+  group_by(Material) %>%
+  summarise(n = n(),
+            `Porosity (%)`      = round(mean(Porosity), 1),
+            `Pore size (um)`    = round(mean(Pore_Size)),
+            `Modulus (MPa)`     = round(mean(Elastic_Modulus), 1),
+            `Strength (MPa)`    = round(mean(Compressive_Strength), 1),
+            .groups = "drop") %>%
+  kable(caption = "Table 1. Mean properties of the 117 scaffolds, by material.")
+```
+
+The materials differed strongly in every property (Kruskal-Wallis, all
+p < 1e-13; Figure 2). Relative to PCL, hydroxyapatite was about 28.5 times
+stiffer and 6.2 times stronger, PLA about 5.1 times stiffer and 1.65 times
+stronger, and chitosan about 6 times less stiff and 4 times weaker. Chitosan was
+the most porous material and hydroxyapatite the least porous.
+
+## Effect of porosity
+
+Across all scaffolds, porosity correlated negatively with modulus (Spearman
+rho = -0.70) and strength (rho = -0.74). Within each material the correlations
+were stronger (rho = -0.84 to -0.95 for modulus; -0.72 to -0.90 for strength).
+A single straight line through the pooled data explained only 46% (modulus) and
+52% (strength) of the variation, because the materials differ so much in their
+baseline properties (Figure 1). When material and pore size were included, the
+log-scale models explained 98 to 99% of the variation. In these models each
+1 percentage point of extra porosity was associated with about 7.9% lower modulus
+and 5.9% lower strength (both p < 0.001), while pore size had no detectable effect
+(p = 0.65 and 0.96).
+
+```{r table2}
+mod <- read_csv("../results/modulus_porosity_by_material.csv", show_col_types = FALSE)
+str <- read_csv("../results/strength_porosity_by_material.csv", show_col_types = FALSE)
+tibble(Material = mod$Material,
+       `Modulus: % change per +1% porosity` = round(mod$pct_change_per_1pct_porosity, 1),
+       `Modulus R2`  = round(mod$r_squared, 2),
+       `Strength: % change per +1% porosity` = round(str$pct_change_per_1pct_porosity, 1),
+       `Strength R2` = round(str$r_squared, 2)) %>%
+  kable(caption = "Table 2. Effect of porosity within each material (log-linear fits).")
+```
+
+The percent change per unit porosity differed between materials (interaction
+tests p = 2.5e-13 for modulus and 3.3e-4 for strength).
+
+## Power-law behaviour
+
+```{r table3}
+bind_rows(
+  read_csv("../results/modulus_gibson_ashby.csv", show_col_types = FALSE) %>%
+    mutate(Property = "Elastic modulus"),
+  read_csv("../results/strength_gibson_ashby.csv", show_col_types = FALSE) %>%
+    mutate(Property = "Compressive strength")) %>%
+  filter(term == "log(1 - Porosity/100)") %>%
+  transmute(Property,
+            `Fitted exponent` = round(estimate, 2),
+            `95% CI` = sprintf("%.2f to %.2f", conf.low, conf.high),
+            `Value used in simulation` = c(2, 1.5)) %>%
+  kable(caption = "Table 3. Power-law exponents of (1 - porosity).")
+```
+
+The fitted exponents recovered the values used to build the data.
+
+![Figure 1. Porosity versus elastic modulus and compressive strength, with a fitted line for each material (log scale).](../figures/fig1_scatter_porosity_vs_properties.png){width=100%}
+
+![Figure 2. Distribution of porosity, pore size, modulus and strength by material.](../figures/fig3_boxplots_by_material.png){width=80%}
+
+![Figure 3. Pooled Spearman correlations among the four measured variables.](../figures/fig5_correlation_pooled.png){width=55%}
+
+# Discussion
+
+The analysis shows that the main structure of the data is a strong, negative,
+power-law relationship between porosity and mechanical performance, with large
+baseline differences between materials. Ignoring material would hide most of this
+structure, so material must be included in any model. The differing percent
+slopes across materials are probably partly a consequence of fitting straight
+lines to a curved relationship, and the exponent was not tested separately for
+each material. Pore size looks weakly related to the mechanical properties when
+pooled but adds nothing once material and porosity are known.
+
+# Limitations and future research
+
+The data are simulated, so the recovered exponents and the null pore-size effect
+reflect how the data were built. The sample is small (117 scaffolds), the porosity
+range is limited (about 51% to 93%), noise is idealised, and features such as pore
+interconnectivity, wall thickness and degradation were not modelled. Future work
+should validate the workflow with measured data (micro-CT porosity and compression
+tests), use mixed-effects models for batch effects, fit power-law models directly
+for each material, and add predictors and cross-validated predictive models. More
+detail is in `report/limitations_future_research.md`.
+
+# Conclusion
+
+Porosity is the dominant design variable for the stiffness and strength of the
+simulated scaffolds, its effect follows a Gibson-Ashby-type power law, and material
+type sets the baseline. The project provides a reproducible R workflow that can be
+re-used with real experimental data.

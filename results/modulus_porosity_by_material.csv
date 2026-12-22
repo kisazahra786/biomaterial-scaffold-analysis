@@ -1,0 +1,5 @@
+Material,estimate,conf.low,conf.high,p.value,pct_change_per_1pct_porosity,r_squared
+PCL,-0.0649,-0.0732,-0.0566,0,-6.281,0.9119
+PLA,-0.0982,-0.1096,-0.0869,0,-9.3572,0.9184
+Hydroxyapatite,-0.05,-0.0608,-0.0392,0,-4.8774,0.7626
+Chitosan,-0.1187,-0.1354,-0.1021,0,-11.1936,0.8841

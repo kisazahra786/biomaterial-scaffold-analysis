@@ -1,0 +1,5 @@
+"","Porosity","Pore_Size","Elastic_Modulus","Compressive_Strength"
+"Porosity",1,-0.165,-0.676,-0.719
+"Pore_Size",-0.165,1,-0.148,-0.095
+"Elastic_Modulus",-0.676,-0.148,1,0.946
+"Compressive_Strength",-0.719,-0.095,0.946,1

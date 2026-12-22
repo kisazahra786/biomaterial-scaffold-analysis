@@ -1,0 +1,5 @@
+model,r.squared,adj.r.squared,sigma,p.value,nobs
+Modulus ~ Porosity (simple),0.457,0.4523,327.2909,0,117
+Strength ~ Porosity (simple),0.5165,0.5123,7.2518,0,117
+log Modulus ~ Porosity + Size + Material,0.9878,0.9872,0.2253,0,117
+log Strength ~ Porosity + Size + Material,0.9802,0.9793,0.18,0,117

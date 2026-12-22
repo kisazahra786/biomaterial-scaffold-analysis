@@ -1,0 +1,6 @@
+term,estimate,std.error,statistic,p.value,conf.low,conf.high
+(Intercept),3.1583,0.0797,39.6087,0,3.0003,3.3163
+log(1 - Porosity/100),1.4514,0.0604,24.0428,0,1.3318,1.571
+MaterialPLA,0.8273,0.0422,19.6082,0,0.7437,0.9109
+MaterialHydroxyapatite,1.5822,0.0412,38.388,0,1.5005,1.6639
+MaterialChitosan,-0.8936,0.0465,-19.206,0,-0.9858,-0.8014

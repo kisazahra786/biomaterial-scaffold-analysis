@@ -1,0 +1,17 @@
+model,term,estimate,std.error,statistic,p.value,conf.low,conf.high
+Modulus ~ Porosity (simple),(Intercept),3137.1493,288.223,10.8844,0,2566.2349,3708.0637
+Modulus ~ Porosity (simple),Porosity,-38.7528,3.9387,-9.8389,0,-46.5547,-30.9509
+Strength ~ Porosity (simple),(Intercept),79.9022,6.3861,12.5118,0,67.2525,92.5519
+Strength ~ Porosity (simple),Porosity,-0.9673,0.0873,-11.0835,0,-1.1401,-0.7944
+log Modulus ~ Porosity + Size + Material,(Intercept),9.3765,0.3115,30.1056,0,8.7594,9.9937
+log Modulus ~ Porosity + Size + Material,Porosity,-0.0824,0.0039,-20.9972,0,-0.0902,-0.0746
+log Modulus ~ Porosity + Size + Material,Pore_Size,-3e-4,6e-4,-0.4562,0.6491,-0.0013,8e-4
+log Modulus ~ Porosity + Size + Material,MaterialPLA,2.1078,0.0691,30.4918,0,1.9708,2.2448
+log Modulus ~ Porosity + Size + Material,MaterialHydroxyapatite,2.9107,0.0822,35.4198,0,2.7478,3.0735
+log Modulus ~ Porosity + Size + Material,MaterialChitosan,-1.0473,0.1122,-9.3376,0,-1.2696,-0.8251
+log Strength ~ Porosity + Size + Material,(Intercept),5.6122,0.2489,22.5481,0,5.119,6.1054
+log Strength ~ Porosity + Size + Material,Porosity,-0.0603,0.0031,-19.2304,0,-0.0665,-0.0541
+log Strength ~ Porosity + Size + Material,Pore_Size,-0,4e-4,-0.0486,0.9614,-9e-4,9e-4
+log Strength ~ Porosity + Size + Material,MaterialPLA,0.8584,0.0552,15.538,0,0.7489,0.9678
+log Strength ~ Porosity + Size + Material,MaterialHydroxyapatite,1.5166,0.0657,23.0937,0,1.3865,1.6467
+log Strength ~ Porosity + Size + Material,MaterialChitosan,-0.91,0.0896,-10.1521,0,-1.0876,-0.7324

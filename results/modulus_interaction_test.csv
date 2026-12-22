@@ -1,0 +1,3 @@
+term,df.residual,rss,df,sumsq,statistic,p.value
+log(Elastic_Modulus) ~ Porosity + Material,112,5.642794747348979,NA,NA,NA,NA
+log(Elastic_Modulus) ~ Porosity * Material,109,3.2094121534807214,3,2.433382593868257,27.548004644607502,2.453614680127747e-13

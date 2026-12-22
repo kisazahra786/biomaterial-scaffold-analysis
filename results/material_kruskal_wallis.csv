@@ -1,0 +1,5 @@
+Variable,statistic,df,p.value
+Porosity,62.97,3,1.36e-13
+Pore_Size,83.71,3,4.9e-18
+Elastic_Modulus,108.13,3,2.7699999999999996e-23
+Compressive_Strength,103.85,3,2.3e-22
